@@ -1,0 +1,32 @@
+# Application runtime
+fastapi==0.136.3
+starlette==1.3.1
+uvicorn[standard]==0.35.0
+pydantic==2.11.7
+psutil==7.2.2
+python-multipart==0.0.31
+watchfiles==1.1.0
+numpy==2.2.6
+scipy==1.18.1
+soxr==1.1.0
+soundfile==0.13.1
+librosa==0.11.0
+lancedb==0.24.2
+pyarrow==23.0.1
+
+# Semantic search and stem separation
+transformers==5.27.1
+huggingface-hub==2.8.0
+safetensors==0.8.0
+demucs==4.1.0
+torch==2.13.0
+
+# Reviewed security updates. Keep in sync with scripts/python-security.txt.
+setuptools==84.2.1
+certifi==2026.11.20
+filelock==4.3.3
+msgpack==1.2.4
+
+# Tests
+pytest==9.0.3
+httpx==0.28.1
