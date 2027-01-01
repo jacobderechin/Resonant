@@ -21,12 +21,17 @@ Resonant reads WAV, AIFF, FLAC, MP3, M4A, AAC and OGG files.
 ## Requirements
 
 - Windows x64 with Windows PowerShell 5.1 and `tar.exe`
-- 64-bit Python 3.12 with the `py` launcher
-- FFmpeg and FFprobe on your `PATH`
+- 64-bit CPython 3.12.16 or a later 3.12 patch, with the Windows `py` launcher
+  or a trusted standalone interpreter
+- [FFmpeg and FFprobe](https://ffmpeg.org/download.html) on your `PATH`
+  (version 9.1 or newer recommended)
 - Internet access during setup
 
-Setup installs Node.js, pnpm and Electron locally. It also downloads CLAP for
-search and HTDemucs for stem separation (about 702 MB combined).
+Setup installs Node.js 24.24.0, pnpm 11.29.2 and Electron 45.8.3 under
+`.tools`. The Python lock pins pip 26.3.1.
+
+Setup also downloads CLAP for search and HTDemucs for stem separation
+(about 702 MB combined).
 
 **A GPU is optional.** Both models run on CPU. On compatible NVIDIA systems,
 setup downloads an additional 1.92 GB for GPU support. To use CPU only, add
@@ -40,10 +45,17 @@ Open PowerShell in the folder containing `start.ps1` and run this block once.
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    py -3.12 -m venv .venv
+    $standalone = '.\.tools\python-3.12.16\python.exe'
+    if (Test-Path -LiteralPath $standalone) {
+        & $standalone -m venv .venv
+    } else {
+        py -3.12 -m venv .venv
+    }
     if ($LASTEXITCODE) { throw 'Could not create the Python environment.' }
 
     $python = '.\.venv\Scripts\python.exe'
+    . .\scripts\runtime.ps1
+    Assert-ResonantPython -Interpreter $python
     & $python -I .\scripts\audit-python.py --locked
     if ($LASTEXITCODE) { throw 'Python lock verification failed.' }
 
@@ -61,6 +73,27 @@ Open PowerShell in the folder containing `start.ps1` and run this block once.
 ```
 
 If a check fails, see [Setup help](docs/startup.md#setup-help).
+
+## Upgrade an existing installation
+
+Close Resonant and back up `.data` before replacing the source files. For an
+existing 3.12.16 or newer 3.12 environment with the previous dependency set,
+run these commands to refresh the security pins and tools while keeping your
+installed CPU or CUDA build of PyTorch.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $python = '.\.venv\Scripts\python.exe'
+    . .\scripts\runtime.ps1
+    Assert-ResonantPython -Interpreter $python
+    & $python -I -m pip --isolated install --index-url https://pypi.org/simple `
+        --only-binary=:all: --no-deps --require-hashes -r .\scripts\python-security.txt
+    if ($LASTEXITCODE) { throw 'Python security update failed.' }
+    .\scripts\setup-desktop.ps1 -KeepTorch
+    .\scripts\audit-dependencies.ps1
+}
+```
 
 ## Start Resonant
 

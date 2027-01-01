@@ -5,8 +5,9 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $python = Join-Path (Get-Location) '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $python)) { throw 'Install the project .venv first. See README.md.' }
-    & (Join-Path $PSScriptRoot 'bootstrap-tools.ps1')
     . (Join-Path $PSScriptRoot 'runtime.ps1')
+    Assert-ResonantPython -Interpreter $python
+    & (Join-Path $PSScriptRoot 'bootstrap-tools.ps1')
     & $ResonantNode scripts/check-registry.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Registry verification failed.' }
     Invoke-ResonantPnpm audit

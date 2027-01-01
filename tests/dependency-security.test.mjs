@@ -29,8 +29,26 @@ test("direct dependencies are pinned and the supply-chain checks remain enabled"
     "verifyDepsBeforeRun: error", "ignoreScripts: true", "strictDepBuilds: true",
     "engineStrict: true", "registry: https://registry.npmjs.org/",
   ]) assert.ok(policy.split("\n").includes(field), field);
-  assert.doesNotMatch(policy, /ignoreGhsas|ignoreCves|minimumReleaseAgeExclude|trustPolicyExclude/i);
+  assert.doesNotMatch(policy, /ignoreGhsas|ignoreCves|trustPolicyExclude/i);
+  const reviewed = "minimumReleaseAgeExclude:\n  - electron@45.8.3\n  - minimatch@11.0.25\n";
+  assert.doesNotMatch(policy.replace(reviewed, ""), /minimumReleaseAgeExclude|^\s*-/im);
+  assert.equal(project.engines.node, "^24.24.0 || ^26.15.1");
   assert.match(read("scripts/setup-desktop.ps1"), /install --frozen-lockfile --ignore-scripts/);
+});
+
+test("the reviewed security releases are bound to their signed lockfile digests", () => {
+  const verifier = read("scripts/check-registry.mjs");
+  for (const id of ["electron@45.8.3", "minimatch@11.0.25"]) {
+    const digest = lock.split("\n  " + id + ":\n    resolution: {integrity: ")[1]?.split("}")[0];
+    assert.ok(digest && verifier.includes('integrity: "' + digest + '"'), id);
+  }
+  assert.ok(lock.includes("'@isaacs/nonrecursive-glob-match@1.1.13':"));
+});
+
+test("setup, startup and audits check the Python interpreter", () => {
+  for (const file of ["scripts/setup-desktop.ps1", "start.ps1", "scripts/audit-dependencies.ps1"]) {
+    assert.ok(read(file).includes("Assert-ResonantPython"), file);
+  }
 });
 
 test("the tool pins agree with the manifest and the installed Electron archive metadata", () => {

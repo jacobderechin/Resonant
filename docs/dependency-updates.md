@@ -24,12 +24,38 @@ first.
    checks contact public services and disclose package names and versions.
    Missing metadata, timeouts and signature failures require investigation.
 
+## Security review on January 1, 2027
+
+The Windows launcher keeps Node.js 24.24.0. The optional Node 26 engine
+minimum is 26.15.1 for the [JSON.parse fix](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
+Python requires a 64-bit 3.12 build at least as recent as 3.12.16. Revisit
+the [pending CPython security fixes](https://docs.python.org/3.12/whatsnew/changelog.html#python-next)
+when the next 3.12 patch ships. The Python security pins include pip 26.3.1.
+
+Three security releases were expedited after checking registry signatures,
+package integrity, publishing metadata and lifecycle hooks.
+
+- [Electron 45.8.3](https://releases.electronjs.org/release/v45.8.3) includes
+  Chromium 156.0.8078.159, additional security backports and Node 24.24.0.
+- [pnpm 11.29.2](https://github.com/pnpm/pnpm/releases/tag/v11.29.2) updates
+  the bundled tar and minimatch packages and restricts a revoked release key.
+  The bootstrap script verifies its SHA-512 and the launcher checks both CLI files.
+- [minimatch 11.0.25](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)
+  and [nonrecursive-glob-match 1.1.13](https://github.com/advisories/GHSA-69rp-mmxg-f33g)
+  address the lint dependencies. The latter already met the seven-day hold.
+
+The two early npm lock entries are restricted to exact versions in the
+workspace and exact publication times and SHA-512 digests in the registry
+check. Their normal seven-day holds end on January 1 at 21:29 UTC for
+minimatch and January 6 at 00:15 UTC for Electron. Remove these two entries
+and their matching checks after the hold. No advisory is suppressed.
+
 ## Node.js, pnpm and Electron
 
 Use [Node security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases),
 [official Node checksums](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt),
-[pnpm releases](https://github.com/pnpm/pnpm/releases/tag/v11.29.1) and
-[Electron releases](https://releases.electronjs.org/release/v45.8.1).
+[pnpm releases](https://github.com/pnpm/pnpm/releases/tag/v11.29.2) and
+[Electron releases](https://releases.electronjs.org/release/v45.8.3).
 Record any expedited bootstrap security update and its review date.
 
 - Keep `.node-version`, `package.json` and [runtime.ps1](../scripts/runtime.ps1)
@@ -82,7 +108,7 @@ before installing changed packages. Check supported Python and platform tags,
 yanked files, entry points, startup hooks such as `.pth` files, native payloads
 and wheel `RECORD` digests. Avoid source builds and unreviewed extras.
 
-For the 13 security and model dependency pins, maintain [python-security.txt](../scripts/python-security.txt)
+For the 14 security and model dependency pins, maintain [python-security.txt](../scripts/python-security.txt)
 with hashes for both supported Windows interpreter tags. To update only these
 pins in an existing dedicated environment after review, use the following.
 

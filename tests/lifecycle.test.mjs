@@ -25,6 +25,7 @@ test("launcher records only elapsed milestones and scopes the shared clock to AP
 $python = Join-Path $PSScriptRoot 'python.ps1'
 $ResonantNode = 'mock-node'
 $ResonantElectron = 'mock-electron'
+function Assert-ResonantPython { param($Interpreter) if ($Interpreter -ne $python) { throw 'Unexpected Python' } }
 function Assert-ResonantNode {}
 function Assert-ResonantElectron {}
 function Test-ResonantApiListening { $global:polls += 1; return $global:polls -gt 1 }
