@@ -5,15 +5,21 @@
 Run these checks in PowerShell from the folder containing `start.ps1`.
 
 ```powershell
-py -3.12 --version
 Get-Command ffmpeg, ffprobe, tar.exe
+ffmpeg -version
+ffprobe -version
+. .\scripts\runtime.ps1
+Assert-ResonantPython -Interpreter '.\.venv\Scripts\python.exe'
 ```
 
-- **Python is missing or moved.** Install 64-bit Python 3.12 with the Windows
-  launcher. If the environment is broken, close Resonant, rename `.venv` and
-  repeat the [installation](../README.md#install). Leave `.data` in place.
-- **FFmpeg or FFprobe is missing.** Add the folder containing both executables
-  to your Windows `PATH`. Reopen PowerShell and repeat the checks.
+- **Python is missing or moved.** Use 64-bit CPython 3.12.16 or a newer 3.12
+  patch. Check `py -3.12 --version`. If you use a standalone interpreter, set
+  `$standalone` in the install block to its full `python.exe` path. Close
+  Resonant, rename a broken `.venv` and repeat the
+  [installation](../README.md#install). Leave `.data` in place.
+- **FFmpeg or FFprobe is missing or outdated.** Put the folder containing
+  both executables ahead of older copies on your `PATH`. Reopen PowerShell
+  and repeat the checks before launching Resonant.
 - **PowerShell blocks a script.** Review the downloaded scripts before running
   them. For a trusted copy, you can run the blocked script in a single process
   with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-desktop.ps1`

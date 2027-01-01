@@ -29,10 +29,7 @@ $processPath = $env:Path
 if (-not (Test-Path -LiteralPath $python)) {
     throw "Missing .venv. Follow the Python setup in README.md."
 }
-& $python -I -B -V | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    throw "The .venv interpreter is unavailable. Follow the Python environment repair steps in README.md."
-}
+Assert-ResonantPython -Interpreter $python
 $preflightMs = $startupOffsetMs + $startupClock.ElapsedMilliseconds
 
 $dataDir = Join-Path $projectRoot ".data"

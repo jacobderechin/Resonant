@@ -9,10 +9,12 @@ if (-not (Test-Path -LiteralPath $python)) { throw 'Install the project .venv fi
 Push-Location $projectRoot
 try {
     . (Join-Path $PSScriptRoot 'runtime.ps1')
+    Assert-ResonantPython -Interpreter $python
     if ($Verify) {
         & (Join-Path $PSScriptRoot 'setup-desktop.ps1') -KeepTorch
     } else {
         Assert-ResonantNode
+        Assert-ResonantElectron
         & $ResonantNode scripts/check-registry.mjs
         if ($LASTEXITCODE -ne 0) { throw 'Registry verification failed.' }
         Invoke-ResonantPnpm audit

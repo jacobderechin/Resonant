@@ -19,6 +19,18 @@ assert.ok(packages && !/\b(?:tarball:|file:|https?:|git\+|link:)/.test(lock), "U
 const entries = [...packages.matchAll(/^ {2}'?((?:@[\w.-]+\/)?[\w.-]+)@([\w.+-]+)'?:\n {4}resolution: \{integrity: (sha512-[\w+/=]+)\}$/gm)];
 assert.ok(entries.length && entries.length === packages.match(/^ {2}\S/gm)?.length, "Unsupported resolution");
 const cutoff = Date.now() - 7 * 86400000;
+// Security fixes reviewed 2027-01-01. Each exception expires when the original
+// artifact turns seven days old. The signature and all other checks still apply.
+const securityReleases = new Map([
+  ["electron@45.8.3", {
+    published: Date.parse("2026-12-30T00:15:16.708Z"),
+    integrity: "sha512-Vw6IddBVwV6xCBpdLPOl7aPUUhLI7ZWbA7733YU1TXKj16d2tJ+5/6IsRA9K37Y9JtHNDE7NRn6ufcHYH8KrtA==",
+  }],
+  ["minimatch@11.0.25", {
+    published: Date.parse("2026-12-25T21:29:13.651Z"),
+    integrity: "sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==",
+  }],
+]);
 let signed = 0;
 let provenance = 0;
 const hooks = new Set(["preinstall", "install", "postinstall"]);
@@ -35,7 +47,12 @@ async function worker() {
       const data = await response.json();
       const manifest = data.versions[version];
       const published = Date.parse(data.time[version]);
-      assert.ok(published <= cutoff, "Missing date or inside release hold");
+      const reviewed = securityReleases.get(id);
+      if (reviewed) {
+        assert.equal(integrity, reviewed.integrity, "Security release digest mismatch");
+        assert.equal(published, reviewed.published, "Security release publication date changed");
+      }
+      assert.ok(published <= cutoff || (reviewed && published <= Date.now()), "Missing date or inside release hold");
       assert.equal(manifest.name, name);
       assert.equal(manifest.version, version);
       assert.ok(!manifest.deprecated, "Deprecated package");

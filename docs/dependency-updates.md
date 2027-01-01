@@ -24,12 +24,13 @@ first.
    checks contact public services and disclose package names and versions.
    Missing metadata, timeouts and signature failures require investigation.
 
+
 ## Node.js, pnpm and Electron
 
 Use [Node security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases),
 [official Node checksums](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt),
-[pnpm releases](https://github.com/pnpm/pnpm/releases/tag/v11.29.1) and
-[Electron releases](https://releases.electronjs.org/release/v45.8.1).
+[pnpm releases](https://github.com/pnpm/pnpm/releases/tag/v11.29.2) and
+[Electron releases](https://releases.electronjs.org/release/v45.8.3).
 Record any expedited bootstrap security update and its review date.
 
 - Keep `.node-version`, `package.json` and [runtime.ps1](../scripts/runtime.ps1)
@@ -82,7 +83,7 @@ before installing changed packages. Check supported Python and platform tags,
 yanked files, entry points, startup hooks such as `.pth` files, native payloads
 and wheel `RECORD` digests. Avoid source builds and unreviewed extras.
 
-For the 13 security and model dependency pins, maintain [python-security.txt](../scripts/python-security.txt)
+For the 14 security and model dependency pins, maintain [python-security.txt](../scripts/python-security.txt)
 with hashes for both supported Windows interpreter tags. To update only these
 pins in an existing dedicated environment after review, use the following.
 

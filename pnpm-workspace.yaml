@@ -1,4 +1,9 @@
 minimumReleaseAge: 10080
+# Security releases reviewed on 2027-01-01. check-registry.mjs also pins their
+# SHA-512 values. Remove these entries after 2027-01-06 UTC.
+minimumReleaseAgeExclude:
+  - electron@45.8.3
+  - minimatch@11.0.25
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 43200
 blockExoticSubdeps: true
@@ -16,7 +21,7 @@ allowBuilds:
 overrides:
   "@electron/get>undici": 7.30.5
   "cross-spawn@^7.0.0": 7.1.2
-  "minimatch@>=10.0.0 <11.0.8": 11.0.10
+  "minimatch@>=10.0.0 <11.0.25": 11.0.25
   "fast-uri@^3.0.0": 3.1.9
   "source-map-js@^1.0.0": 1.3.0
   "zod@^4.0.0": 4.6.7
